@@ -158,17 +158,7 @@ gap: var(--space-2);
 nav ul  {
 display: flex;
 }
-.card {
-background-color: var(--surface);
-border-radius: var(--line) 1px;
-padding: var(--space-3);
-box-shadow: 0 1px 2px rgba(0,0,0,0.05);
-only :hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
+
 /* The radio is visually hidden but still focusable and
 still announced. Do NOT use display:none - that would
 remove it from the tab order entirely.               */
@@ -271,4 +261,80 @@ nav ul {
     margin: 0;
     display: flex;
     gap: var(--space-2);
+}
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  background: var(--brand-light);
+  color: var(--brand-dark);
+  font-family: var(--font-head);
+  font-weight: 700;
+  font-size: var(--text-lg);
+}
+.clinician-role { color: var(--ink-soft); }
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  padding: 0;
+  margin: var(--space-2) 0 0;
+}
+.tag {
+  padding: 0.125rem 0.75rem;
+  border-radius: 999px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  font-size: var(--text-sm);
+}
+.empty-state { grid-column: 1 / -1; color: var(--ink-soft); }
+
+.directory-controls { margin-block: var(--space-4); }
+.directory-controls input[type="search"] {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin-block: 0.25rem var(--space-2);
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.filters button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+}
+.filters button[aria-pressed="true"] {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-2); }
+.option { margin-block: 0.25rem; }
+.slot { position: relative; }
+.slot--booked {
+  background: var(--surface-sunk);
+  color: var(--ink-faint);
+  text-decoration: line-through;
+  cursor: not-allowed;
 }

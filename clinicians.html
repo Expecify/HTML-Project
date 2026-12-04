@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Northfield Surgery | Book an appointment online</title>
-    <link rel="stylesheet"
-      href="assets/css/style.css">
-    <script src="assets/js/data.js" defer></script>\
+    <title>Northfield Surgery | Our Team</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/data.js" defer></script>
     <script src="assets/js/app.js" defer></script>
 </head>
 <body>
@@ -25,35 +24,30 @@
     </header>
 
     <main>
-
         <h1>Our Team</h1>
         <p class="lead">At Northfield Surgery, we have a dedicated team of clinicians who are committed to providing high-quality care to our patients. Our team includes general practitioners, specialists, nurses, and administrative staff who work together to ensure that our patients receive the best possible care.</p>
-        <div class="grid">
-            <section class="Dave">
-                <h2>Dave Martinez</h2>
-                <p class="lead card">Dave Martinez is a highly experienced general practitioner with a passion for patient care. He has been with Northfield Surgery for over 10 years and is known for his compassionate approach to medicine. Dave is committed to staying up-to-date with the latest medical advancements and providing personalized care to each of his patients.</p>
-            </section>
-            <section class="Lucy">
-                <h2>Lucy Kushinada</h2>
-                <p class="lead card">Lucy Kushinada is a specialist in dermatology with a focus on skin health and cosmetic procedures. She has extensive experience in diagnosing and treating various skin conditions and is dedicated to helping her patients achieve healthy, radiant skin. Lucy is known for her friendly demeanor and her ability to put patients at ease during consultations.</p>
-            </section>
-            <section class="Rebecca">
-                <h2>Rebecca</h2>
-                <p class="lead card">Rebecca is a cardiologist with a strong background in cardiovascular health and disease prevention. She has been practicing medicine for over 15 years and is passionate about helping her patients maintain heart health through lifestyle changes and medical interventions. Dr. Rebecca is highly regarded for her expertise and her commitment to patient education.</p>
-            </section>
-            <section class="Katsuo">
-                <h2>Katsuo Tanaka</h2>
-                <p class="lead card" >Katsuo Tanaka is a mental health specialist with a focus on providing support and treatment for individuals dealing with mental health challenges. He has a wealth of experience in counseling and therapy and is dedicated to helping his patients achieve mental well-being. Katsuo is known for his empathetic approach and his ability to create a safe and supportive environment for his patients.</p>
-        </section>
+
+        <div class="directory-controls">
+            <label for="clinician-search">Search by name or specialism</label>
+            <input type="search" id="clinician-search" autocomplete="off">
+            <p id="search-status" class="visually-hidden" aria-live="polite"></p>
+
+            <div id="role-filters" class="filters" role="group" aria-label="Filter by role">
+                <button type="button" data-role="all" aria-pressed="true">All</button>
+                <button type="button" data-role="GP" aria-pressed="false">GP</button>
+                <button type="button" data-role="Dermatologist" aria-pressed="false">Dermatologist</button>
+                <button type="button" data-role="Cardiologist" aria-pressed="false">Cardiologist</button>
+                <button type="button" data-role="Mental Health Specialist" aria-pressed="false">Mental Health</button>
+            </div>
         </div>
+
+        <div class="grid" id="clinician-list"></div>
     </main>
-    
+
     <footer>
         <p>Northfield Surgery, 14 Northfield Road, Plymouth, PL4 0AB</p>
         <p>Telephone: <a href="tel:01752000000">01752000000</a></p>
-        <p>This is a ficitonal practice built as a student project. No real patient data is used.</p>
+        <p>This is a fictional practice built as a student project. No real patient data is used.</p>
     </footer>
-
-    
 </body>
 </html>
