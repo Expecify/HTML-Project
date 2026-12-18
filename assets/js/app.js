@@ -2,10 +2,20 @@
 
 const SURGERY_NAME  = 'Northfield Surgery';
 const SURGERY_PHONE = '01752 000000';
-const OPENING_HOUR  = 8;      // 24-hour clock
-const CLOSING_HOUR  = 18.5;   // 6:30pm
+const OPENING_HOUR  = 8;
+const CLOSING_HOUR  = 18.5;
 const SLOT_MINUTES  = 30;
-const bookedSlots   = ['09:30', '11:00', '14:00'];   // start times
+const bookedSlots   = ['09:30', '11:00', '14:00'];
+const FIELD_LABELS = {
+  name: 'your full name',
+  email: 'your email address',
+  phone: 'your phone number',
+  NHS: 'your NHS number',
+  dob: 'your date of birth',
+  reason: 'a reason for the appointment',
+  date: 'a preferred date',
+  clinician: 'a clinician (or "No preference")'
+};
 
 
 function isWeekend(date) {
@@ -264,7 +274,181 @@ function setDateLimits() {
   date.min = iso(today);
   date.max = iso(next);
 }
+function errorIdFor(input) {
+  return `${input.type === 'radio' ? input.name : input.id}-error`;
+}
 
+function showError(input, message) {
+  const errorId = errorIdFor(input);
+  let error = document.getElementById(errorId);
+
+  if (!error) {
+    error = document.createElement('p');
+    error.id = errorId;
+    error.className = 'field-error';
+    const anchor = input.type === 'radio' ? input.closest('fieldset') : input;
+    anchor.insertAdjacentElement('afterend', error);
+  }
+
+  error.textContent = message;
+  input.classList.add('field--invalid');
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', errorId);
+}
+
+function clearError(input) {
+  const error = document.getElementById(errorIdFor(input));
+  if (error) error.remove();
+
+  input.classList.remove('field--invalid');
+  input.removeAttribute('aria-invalid');
+  input.removeAttribute('aria-describedby');
+}
+function clearAllErrors(form) {
+  form.querySelectorAll('.field-error').forEach(error => error.remove());
+  form.querySelectorAll('.field--invalid').forEach(input => {
+    input.classList.remove('field--invalid');
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  });
+}
+function validateField(input) {
+  clearError(input);
+
+  if (input.validity.valid) return true;
+
+  const v = input.validity;
+  const what = FIELD_LABELS[input.id] || 'this field';
+  let message = 'Please check this field.';
+
+  if (v.valueMissing) {
+    if (input.type === 'radio')
+      message = `Please choose an option.`;
+    else if (input.type === 'checkbox')
+      message = 'You must tick this box to continue.';
+    else
+      message = `Please enter ${what}.`;
+  } else if (v.typeMismatch) {
+    message = `That doesn't look like a valid ${input.type}.`;
+  } else if (v.patternMismatch) {
+    message = input.id === 'NHS'
+      ? 'NHS number must be exactly 10 digits, with no spaces.'
+      : 'Please match the requested format.';
+  } else if (v.rangeUnderflow || v.rangeOverflow) {
+    message = 'That date is outside the allowed range.';
+  }
+
+  showError(input, message);
+  return false;
+}
+
+function validateForm(form) {
+  let allValid = true;
+  const checkedGroups = new Set();
+
+  Array.from(form.elements).forEach(el => {
+    if (!el.willValidate || el.type === 'submit' || el.type === 'button') return;
+
+    if (el.type === 'radio') {
+      if (checkedGroups.has(el.name)) return;
+      checkedGroups.add(el.name);
+    }
+
+    if (!validateField(el)) allValid = false;
+  });
+
+  return allValid;
+}
+function buildErrorSummary(form) {
+  const old = document.getElementById('error-summary');
+  if (old) old.remove();
+
+  const invalid = form.querySelectorAll('[aria-invalid="true"]');
+  if (invalid.length === 0) return null;
+
+  const summary = document.createElement('div');
+  summary.id = 'error-summary';
+  summary.tabIndex = -1;
+
+  const list = document.createElement('ul');
+  invalid.forEach(input => {
+    const message = document.getElementById(`${input.id}-error`).textContent;
+
+    const link = document.createElement('a');
+    link.href = `#${input.id}`;
+    link.textContent = message;
+
+    const item = document.createElement('li');
+    item.appendChild(link);
+    list.appendChild(item);
+  });
+
+  summary.appendChild(list);
+  form.prepend(summary);
+  return summary;
+}
+
+function initBookingForm() {
+  const form = document.querySelector('form[action="submit_appointment.php"]');
+  if (!form) return;
+  form.noValidate = true;
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+
+    if (validateForm(form)) {
+      console.log(Object.fromEntries(new FormData(form)));
+      const old = document.getElementById('error-summary');
+      if (old) old.remove();
+
+      const success = document.createElement('p');
+      success.textContent = 'Thank you, your request has been received.';
+      form.replaceWith(success);
+    } else {
+      buildErrorSummary(form).focus();
+    }
+  });
+
+  form.addEventListener('blur', event => {
+    if (event.target.matches('input, select, textarea')) validateField(event.target);
+  }, true);
+
+  form.addEventListener('input', event => {
+    if (event.target.getAttribute('aria-invalid') === 'true') clearError(event.target);
+  });
+}
+function initNavToggle() {
+  const toggle = document.querySelector('.nav-toggle');
+  const nav = document.getElementById('main-nav');
+  if (!toggle || !nav) return;
+
+  function openMenu() {
+    nav.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeMenu() {
+    nav.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+
+  toggle.addEventListener('click', () => {
+    if (nav.hidden) openMenu();
+    else closeMenu();
+  });
+
+  // close when a link inside the menu is clicked
+  nav.addEventListener('click', event => {
+    if (event.target.closest('a')) closeMenu();
+  });
+
+  // Escape closes the menu and returns focus to the button
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || nav.hidden) return;
+    closeMenu();
+    toggle.focus();
+  });
+}
 // Run
 console.log(getStatusMessage());
 
@@ -273,3 +457,17 @@ populateClinicianSelect();
 populateAppointmentTypes();
 populateSlots();
 setDateLimits();
+
+const bookingForm = document.querySelector('form[action="submit_appointment.php"]');
+
+if (bookingForm) {
+  bookingForm.noValidate = true;
+
+  bookingForm.addEventListener('submit', event => {
+    if (!validateForm(bookingForm)) event.preventDefault();
+  });
+
+  bookingForm.addEventListener('blur', event => {
+    if (event.target.matches('input, select, textarea')) validateField(event.target);
+  }, true);
+}
